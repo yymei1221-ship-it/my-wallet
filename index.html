@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#eaece3">
+<title>我的小金库</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ee;color:#293c34;font:16px -apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:550px;margin:auto;padding:18px 18px 50px}
+section{background:#fff;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 3px 18px #263b3010}
+.hero{background:#24483a;color:#fff;padding:22px 20px}
+.hero small,.mutedOnDark{color:#d5e4da}
+.heroGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.hero .stat small{display:block;font-size:13px;line-height:1.35;color:#d5e4da}
+.hero .stat b{display:block;font-size:30px;margin-top:8px;line-height:1.1}
+.hero .stat:nth-child(2) b,.hero .stat:nth-child(3) b{font-size:24px}
+.topRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.topRow input{width:160px}
+h2{font-size:24px;margin:0 0 18px}
+label{display:block;font-size:13px;margin:12px 0 6px;color:#63736a}
+input,button,select{font:inherit;border-radius:14px;padding:14px;border:1px solid #dce2da;width:100%;background:#fff;color:inherit}
+button{cursor:pointer;border:0}
+.primary{background:#24483a;color:#fff;font-weight:600;margin-top:16px}
+.secondary{background:#e8eee5;color:#24483a;font-weight:600}
+.danger{background:none;color:#9b5347;width:auto;padding:7px;font-size:12px;margin:0}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.segment button{background:#eef3ef;color:#24483a;font-weight:600;border:1px solid #dce2da}
+.segment button.active{background:#24483a;color:#fff;border-color:#24483a}
+.note{font-size:12px;color:#6c776f;line-height:1.5}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.row>*{min-width:0}
+.bar{height:7px;background:#e8eee5;border-radius:9px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;background:#81a58c;height:100%}
+.item{padding:13px 0;border-bottom:1px solid #edf0eb}
+.item:last-child{border-bottom:0}
+.summaryCard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:#eef3ef;border-radius:16px;margin-top:8px}
+.summaryCard b{display:block;font-size:20px}
+progress{width:100%;height:9px;accent-color:#91b49c;margin:13px 0 2px}
+summary{cursor:pointer;font-weight:600}
+#status{min-height:20px;font-size:13px;margin-top:10px}
+@media (max-width:420px){
+  .hero .stat b{font-size:26px}
+  .hero .stat:nth-child(2) b,.hero .stat:nth-child(3) b{font-size:21px}
+}
+
+body{background:#f4f4ee}main{padding:12px 16px 24px;max-width:480px}section{margin:0 0 12px;padding:16px;border-radius:20px;box-shadow:0 3px 16px #263b3009}.hero{padding:22px 15px}.heroGrid{margin:0;gap:8px}.hero .stat{min-width:0}.hero .stat+ .stat{border-left:1px solid #ffffff25;padding-left:10px}.hero .stat b,.hero .stat:nth-child(2) b,.hero .stat:nth-child(3) b{font-size:clamp(15px,5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.hero .stat small{font-size:12px}label{margin:10px 0 5px}input,button{padding:11px 13px}.segment{gap:8px}.segment button{border-radius:11px}.primary{margin-top:12px}.dailyHead h2{font-size:16px;margin:0}.dailyHead small{color:#849087;font-size:12px}.dailyRow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0eb;font-size:15px}.dailyRow:last-child{border:0}.dailyRow span{overflow-wrap:anywhere;min-width:0}.dailyRow b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}.income{color:#438168}.expense{color:#293c34}.empty{color:#9aa49c;font-size:13px;text-align:center;padding:25px 0}.daily{min-height:130px}.more{margin-top:14px;color:#758278;font-size:12px}.more>summary{text-align:center;padding:10px}.more section{margin-top:12px}.more>input{margin-top:10px}#status:empty{display:none}#status{min-height:0;margin-top:6px;font-size:12px}
+
+:root{--ink:#344c49;--sky:#a7c8ca;--paper:#faf8f1;--leaf:#527d70;--clay:#a4513d}body{background:#eaece3;color:var(--ink)}section{background:var(--paper);box-shadow:0 3px 15px #53685b0c;border:1px solid #dce2d7;border-radius:18px}.hero{background:linear-gradient(115deg,#a6c7c9,#bfd3ca 65%,#d8d9bd);color:#294b48;border:1px solid #abc5be;padding:22px 13px}.hero .stat small{color:#385c59}.hero .stat+.stat{border-left:1px solid #527d7040}.hero .stat b{color:#294b48}.hero button.stat{background:transparent;border:0;border-radius:0;padding:0 0 0 10px;text-align:left;margin:0;cursor:pointer}.hero button.stat small:after{content:' ›';font-size:14px}.segment button{background:#e7ece3;color:#527367;border-color:#d4ded2}.segment button.active,.primary{background:#527d70;color:#fff;border-color:#527d70}.segment #expenseBtn.active{background:#668e85}.segment #incomeBtn.active{background:#527d70}input{background:#fffdf8;border-color:#d6ded4}.expense{color:#a4513d}.income{color:#397761}.dailyRow{border-color:#e5e5dc}.daily{min-height:170px}.more{color:#64786d}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.weekday{text-align:center;font-size:11px;color:#62766d;padding:8px 0}.cell{min-height:62px;background:#f0f1e8;border-radius:8px;padding:6px 3px;text-align:center;min-width:0}.cell b{display:block;font-size:clamp(9px,2.6vw,12px);overflow-wrap:anywhere;margin-top:8px;font-variant-numeric:tabular-nums}.cell span{font-size:12px}.cell.has{background:#dce8df}.cell.has.out{background:#f0e2d6}.cell.now{outline:1.5px solid #527d70;outline-offset:-1px}.monthNav button,.back{width:auto;background:#dce7dd;color:#34594f;padding:9px 14px}.monthNav{margin:12px 0}.monthTotal{font-size:30px;font-weight:650;margin:7px 0 14px}.dateGroup{font-size:12px;color:#687e72;margin-top:16px;padding-bottom:5px;border-bottom:1px solid #dce2d7}.back{margin:0 0 12px}.detailTitle{font-size:19px;margin:0} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main><div id="home">
+  <section class="hero">
+    <div class="heroGrid">
+      <div class="stat"><small>今日支出</small><b id="todaySpent">¥0</b></div>
+      <button class="stat" id="openOut" type="button"><small>本月支出</small><b id="monthSpent">¥0</b></button>
+      <button class="stat" id="openIn" type="button"><small>本月收入</small><b id="monthIncome">¥0</b></button>
+    </div>
+  </section>
+
+  <section>
+    
+    <form id="entry">
+
+      <div class="segment">
+        <button type="button" id="expenseBtn" class="active">支出</button>
+        <button type="button" id="incomeBtn">收入</button>
+      </div>
+
+      <label for="amount">金额（元）</label>
+      <input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+
+      <label for="name">名称</label>
+      <input id="name" placeholder="例如：咖啡、早餐、实习工资" required>
+
+      <input id="date" type="date" hidden>
+
+
+      <button class="primary">保存这一笔</button>
+    </form>
+    <div id="status" role="status"></div>
+  </section>
+
+  <section class="daily">
+    <div class="row dailyHead"><h2>今日明细</h2><small id="dayLabel"></small></div>
+    <div id="dailyList"></div>
+  </section>
+  <details class="more"><summary>历史账单与备份</summary>
+  <input id="month" type="month" aria-label="查看月份">
+  <span id="budgetHint" hidden></span>
+  <section>
+    <h2>本月概览</h2>
+    <div class="summaryCard">
+      <div>
+        <small class="note">剩余预算</small>
+        <b id="left">¥3,000</b>
+      </div>
+      <div style="text-align:right">
+        <small class="note">当前总资产（账面）</small>
+        <b id="assets">待设置</b>
+      </div>
+    </div>
+    <progress id="usage" max="100" value="0"></progress>
+    <small class="note" id="budgetText"></small>
+  </section>
+
+  <section>
+    <h2>钱花在哪里</h2>
+    <div id="breakdown"></div>
+  </section>
+
+  <section>
+    <h2>存钱进度</h2>
+    <div class="row"><b id="goalText">尚未设置</b><small id="goalPct" class="note"></small></div>
+    <progress id="goalBar" max="100" value="0"></progress>
+  </section>
+
+  <section>
+    <h2>本月账单</h2>
+    <div id="entries"></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>账本设置与备份</summary>
+      <label for="budget">每月预算（元）</label>
+      <input id="budget" type="number" min="0" step="0.01">
+      <label for="initial">期初总资产（元，可留空）</label>
+      <input id="initial" type="number" step="0.01" placeholder="首次使用时的资产">
+      <label for="goal">存钱目标（元）</label>
+      <input id="goal" type="number" min="0" step="0.01">
+      <p class="note">期初资产应为开始录入账单之前的余额；之后的全部收入和支出会计入总资产。</p>
+      <button class="primary" id="settings" type="button">保存设置</button>
+      <button class="secondary" id="export" type="button">导出完整账本 JSON</button>
+      <button class="secondary" id="csv" type="button">导出 CSV 明细</button>
+      <label for="import">恢复备份（替换当前账本）</label>
+      <input type="file" id="import" accept=".json,application/json">
+      <p class="note">数据只存于当前浏览器的本地存储，不会自动同步。请定期导出备份。部分文件预览环境不支持保存。</p>
+    </details>
+  </section>
+</details>
+</div><div id="monthly" hidden><button type="button" class="back" id="back">‹ 首页</button><section><h2 class="detailTitle" id="detailTitle">本月支出</h2><div class="monthTotal" id="detailTotal"></div><div class="row monthNav"><button type="button" id="prevMonth" aria-label="上个月">‹</button><b id="monthLabel"></b><button type="button" id="nextMonth" aria-label="下个月">›</button></div><div class="calendar" id="calendar"></div><p class="note">每日金额 · 人民币元</p></section><section><div class="row dailyHead"><h2 id="detailListTitle">本月明细</h2><small id="detailCount"></small></div><div id="detailList"></div></section></div></main>
+
+<script>
+const $ = id => document.getElementById(id);
+const key = 'little-treasury-v2';
+const legacyKey = 'little-treasury-v1';
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+
+let state = {
+  budget: 3000,
+  initial: null,
+  goal: 47515.55,
+  currentType: '支出',
+  entries: []
+};
+
+try {
+  const saved = localStorage.getItem(key);
+  if (saved) {
+    state = JSON.parse(saved);
+  } else {
+    const legacy = localStorage.getItem(legacyKey);
+    if (legacy) {
+      const oldState = JSON.parse(legacy);
+      state = {
+        budget: Number.isFinite(oldState.budget) ? oldState.budget : 3000,
+        initial: oldState.initial === null || Number.isFinite(oldState.initial) ? oldState.initial : null,
+        goal: Number.isFinite(oldState.goal) ? oldState.goal : 47515.55,
+        currentType: '支出',
+        entries: Array.isArray(oldState.entries) ? oldState.entries.map(x => ({
+          id: typeof x.id === 'string' ? x.id : String(Date.now()) + Math.random().toString(36).slice(2),
+          amount: Number(x.amount) || 0,
+          type: x.type === '收入' ? '收入' : '支出',
+          name: (x.name || x.note || x.cat || '未命名') + '',
+          date: typeof x.date === 'string' ? x.date : today()
+        })).filter(x => x.amount > 0) : []
+      };
+      localStorage.setItem(key, JSON.stringify(state));
+    }
+  }
+} catch (e) {
+  $('status').textContent = '本地存储不可用，请记得导出备份。';
+}
+
+const money = n => '¥' + Number(n).toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+const sum = arr => arr.reduce((s, x) => s + Math.round(Number(x.amount || 0) * 100), 0) / 100;
+
+function save(){
+  try { localStorage.setItem(key, JSON.stringify(state)); return true; }
+  catch(e){ return false; }
+}
+
+function msg(text){ $('status').textContent = text; }
+
+function el(tag, txt, cls){
+  const n = document.createElement(tag);
+  if (txt !== undefined) n.textContent = txt;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function updateTypeButtons(){
+  const isExpense = state.currentType === '支出';
+  $('expenseBtn').classList.toggle('active', isExpense);
+  $('incomeBtn').classList.toggle('active', !isExpense);
+  $('name').placeholder = isExpense ? '例如：咖啡、早餐、地铁' : '例如：生活费、奖学金、工资';
+}
+
+function render(){
+  const selectedMonth = $('month').value;
+  const selectedDate = today();
+  const allEntries = Array.isArray(state.entries) ? state.entries : [];
+  const monthEntries = allEntries.filter(x => typeof x.date === 'string' && x.date.startsWith(selectedMonth));
+  const monthExpenses = monthEntries.filter(x => x.type === '支出');
+  const monthIncomes = monthEntries.filter(x => x.type === '收入');
+  const todayExpenses = allEntries.filter(x => x.type === '支出' && x.date === selectedDate);
+
+  const monthSpent = sum(monthExpenses);
+  const monthIncome = sum(monthIncomes);
+  const todaySpent = sum(todayExpenses);
+  const assets = state.initial === null ? null : state.initial + sum(allEntries.filter(x => x.type === '收入')) - sum(allEntries.filter(x => x.type === '支出'));
+
+  $('todaySpent').textContent = money(todaySpent);
+  $('monthSpent').textContent = money(sum(allEntries.filter(x=>x.type==='支出' && x.date.startsWith(selectedDate.slice(0,7)))));
+  $('monthIncome').textContent = money(sum(allEntries.filter(x=>x.type==='收入' && x.date.startsWith(selectedDate.slice(0,7)))));
+  $('left').textContent = money(state.budget - monthSpent);
+  $('assets').textContent = assets === null ? '待设置' : money(assets);
+  $('usage').value = state.budget ? Math.min(100, monthSpent / state.budget * 100) : 0;
+  $('budgetText').textContent = `月预算 ${money(state.budget)} · 已使用 ${state.budget ? (monthSpent / state.budget * 100).toFixed(1) : '0.0'}%`;
+  $('budgetHint').textContent = `本月预算 ${money(state.budget)}`;
+
+  const pct = assets !== null && state.goal > 0 ? assets / state.goal * 100 : 0;
+  $('goalText').textContent = assets === null ? '设置期初资产后查看' : `${money(assets)} / ${money(state.goal)}`;
+  $('goalPct').textContent = assets === null ? '' : `${pct.toFixed(1)}%`;
+  $('goalBar').value = Math.max(0, Math.min(100, pct));
+
+  const breakdown = $('breakdown');
+  breakdown.replaceChildren();
+  const totals = {};
+  monthExpenses.forEach(x => {
+    const name = (x.name || '未命名').trim() || '未命名';
+    totals[name] = (totals[name] || 0) + Number(x.amount || 0);
+  });
+  const entries = Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  if (!entries.length) {
+    breakdown.append(el('small', '这个月还没有支出。', 'note'));
+  } else {
+    entries.forEach(([name, value]) => {
+      const row = el('div', '', 'row');
+      row.append(el('span', name), el('b', money(value)));
+      const bar = el('div', '', 'bar');
+      const i = el('i', '');
+      i.style.width = monthSpent ? `${value / monthSpent * 100}%` : '0%';
+      bar.append(i);
+      breakdown.append(row, bar);
+    });
+  }
+
+  const list = $('entries');
+  list.replaceChildren();
+  const sorted = [...monthEntries].sort((x,y)=>y.date.localeCompare(x.date)||String(y.id).localeCompare(String(x.id)));
+  if (!sorted.length) {
+    list.append(el('small', '还没有账单，从第一笔开始吧。', 'note'));
+  } else {
+    sorted.forEach(x => {
+      const row = el('div', '', 'item row');
+      const left = el('div', '');
+      left.append(
+        el('b', x.name || '未命名'),
+        el('div', `${x.date} · ${x.type}`, 'note')
+      );
+      const right = el('div', '');
+      right.style.textAlign = 'right';
+      right.append(el('b', `${x.type === '支出' ? '−' : '+'}${money(x.amount)}`));
+      const btn = el('button', '删除', 'danger');
+      btn.type = 'button';
+      btn.onclick = () => {
+        if (confirm('删除这笔账单？')) {
+          state.entries = state.entries.filter(y => y.id !== x.id);
+          save();
+          render();
+        }
+      };
+      right.append(btn);
+      row.append(left, right);
+      list.append(row);
+    });
+  }
+
+  const daily = $('dailyList'); daily.replaceChildren();
+  $('dayLabel').textContent = selectedDate.slice(5).replace('-', '月')+'日';
+  const dayEntries = allEntries.filter(x=>x.date===selectedDate).slice().reverse();
+  if(!dayEntries.length) daily.append(el('div','今天还没有账单','empty'));
+  dayEntries.forEach(x=>{const r=el('div','','dailyRow');r.append(el('span',x.name||'未命名'),el('b',(x.type==='收入'?'+':'−')+money(x.amount),x.type==='收入'?'income':'expense'));daily.append(r)});
+  updateTypeButtons();
+  if (monthlyType) renderMonthly();
+}
+
+function loadSettings(){
+  $('budget').value = state.budget;
+  $('initial').value = state.initial ?? '';
+  $('goal').value = state.goal;
+}
+
+let monthlyType = null, detailMonth = today().slice(0,7);
+$('date').value = today();
+$('month').value = today().slice(0,7);
+loadSettings();
+render();
+
+$('expenseBtn').onclick = () => { state.currentType = '支出'; updateTypeButtons(); };
+$('incomeBtn').onclick = () => { state.currentType = '收入'; updateTypeButtons(); };
+$('month').onchange = render;
+window.addEventListener('focus',render); document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+$('entry').onsubmit = e => {
+  e.preventDefault();
+  const amount = Number($('amount').value);
+  const name = $('name').value.trim();
+  const autoDate = today();
+  $('date').value = autoDate;
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  if (!name) return;
+
+  state.entries.push({
+    id: Date.now() + '-' + Math.random().toString(36).slice(2),
+    amount,
+    type: state.currentType,
+    name,
+    date: autoDate
+  });
+
+  $('month').value = autoDate.slice(0,7);
+  msg(save() ? `已记下 ✓ ${autoDate}` : '本次已录入，但无法持久保存，请导出备份');
+  $('amount').value = '';
+  $('name').value = '';
+  render();
+};
+
+$('settings').onclick = () => {
+  const b = Number($('budget').value);
+  const g = Number($('goal').value);
+  const i = $('initial').value === '' ? null : Number($('initial').value);
+  if (!Number.isFinite(b) || b < 0 || !Number.isFinite(g) || g < 0 || (i !== null && !Number.isFinite(i))) {
+    return alert('请输入有效金额');
+  }
+  Object.assign(state, {budget: b, goal: g, initial: i});
+  alert(save() ? '设置已保存' : '无法持久保存，请导出');
+  render();
+};
+
+function download(name, content, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type}));
+  a.download = name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
+$('export').onclick = () => download(`小金库-${today()}.json`, JSON.stringify(state, null, 2), 'application/json');
+$('csv').onclick = () => {
+  const q = x => '"' + String(x).replace(/^[=+@-]/, "'$&").replaceAll('"', '""') + '"';
+  const header = '\ufeff日期,类型,名称,金额\n';
+  const rows = state.entries.map(x => [x.date, x.type, x.name || '', x.amount].map(q).join(',')).join('\n');
+  download(`账单-${today()}.csv`, header + rows, 'text/csv;charset=utf-8');
+};
+
+$('import').onchange = async e => {
+  try {
+    const file = e.target.files[0];
+    const x = JSON.parse(await file.text());
+    const valid = x && Number.isFinite(x.budget) && x.budget >= 0 && Number.isFinite(x.goal) && x.goal >= 0 && (x.initial === null || Number.isFinite(x.initial)) && Array.isArray(x.entries) && x.entries.every(y => y && typeof y.id === 'string' && Number.isFinite(y.amount) && y.amount > 0 && ['收入','支出'].includes(y.type) && typeof y.name === 'string' && typeof y.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(y.date));
+    if (!valid) throw Error();
+    if (confirm('用备份替换当前账本？')) {
+      state = { ...x, currentType: x.currentType === '收入' ? '收入' : '支出' };
+      alert(save() ? '恢复成功' : '恢复至当前页面，无法持久保存');
+      loadSettings();
+      render();
+    }
+  } catch (e) {
+    alert('无法读取有效账本备份');
+  } finally {
+    $('import').value = '';
+  }
+};
+
+function renderMonthly(){
+ const [year,month]=detailMonth.split('-').map(Number), rows=state.entries.filter(x=>x.type===monthlyType&&x.date.startsWith(detailMonth+'-'));
+ $('detailTitle').textContent='本月'+monthlyType; $('detailTotal').textContent=money(sum(rows)); $('monthLabel').textContent=year+'年'+month+'月'; $('detailListTitle').textContent=month+'月'+monthlyType+'明细'; $('detailCount').textContent=rows.length+'笔';
+ const cal=$('calendar');cal.replaceChildren(); ['一','二','三','四','五','六','日'].forEach(x=>cal.append(el('div',x,'weekday')));
+ const offset=(new Date(year,month-1,1).getDay()+6)%7, days=new Date(year,month,0).getDate();
+ for(let i=0;i<offset;i++)cal.append(el('div',''));
+ for(let d=1;d<=days;d++){const date=detailMonth+'-'+String(d).padStart(2,'0'), r=rows.filter(x=>x.date===date), cell=el('div','','cell'+(r.length?' has'+(monthlyType==='支出'?' out':''):'')+(date===today()?' now':''));cell.append(el('span',String(d)),el('b',r.length?sum(r).toLocaleString('zh-CN',{maximumFractionDigits:2}):'—',monthlyType==='支出'?'expense':'income'));cal.append(cell);}
+ const list=$('detailList');list.replaceChildren();let last='';
+ [...rows].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).forEach(x=>{if(x.date!==last){last=x.date;list.append(el('div',last.slice(5).replace('-','月')+'日','dateGroup'));}const row=el('div','','dailyRow');row.append(el('span',x.name),el('b',(monthlyType==='支出'?'−':'+')+money(x.amount),monthlyType==='支出'?'expense':'income'));list.append(row);});if(!rows.length)list.append(el('div','这个月还没有'+monthlyType+'记录','empty'));
+}
+function openMonthly(type){monthlyType=type;detailMonth=today().slice(0,7);$('home').hidden=true;$('monthly').hidden=false;renderMonthly();window.scrollTo(0,0);}
+$('openOut').onclick=()=>openMonthly('支出');$('openIn').onclick=()=>openMonthly('收入');$('back').onclick=()=>{monthlyType=null;$('monthly').hidden=true;$('home').hidden=false;render();window.scrollTo(0,0);};
+function moveMonth(step){const [y,m]=detailMonth.split('-').map(Number),d=new Date(y,m-1+step,1);detailMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderMonthly();}
+$('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);
+</script>
+</body>
+</html>

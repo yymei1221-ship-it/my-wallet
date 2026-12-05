@@ -96,7 +96,7 @@ body{background:#f4f4ee}main{padding:12px 16px 24px;max-width:480px}section{marg
     <div class="summaryCard">
       <div>
         <small class="note">剩余预算</small>
-        <b id="left">¥3,000</b>
+        <b id="left">未设置</b>
       </div>
       <div style="text-align:right">
         <small class="note">当前总资产（账面）</small>
@@ -136,6 +136,11 @@ body{background:#f4f4ee}main{padding:12px 16px 24px;max-width:480px}section{marg
       <button class="primary" id="settings" type="button">保存设置</button>
       <button class="secondary" id="export" type="button">导出完整账本 JSON</button>
       <button class="secondary" id="csv" type="button">导出 CSV 明细</button>
+      <label for="excel">合并导入 Excel / CSV 历史账单</label>
+      <input type="file" id="excel" accept=".xlsx,.xls,.csv">
+      <p class="note">文件仅在本机解析。按日期、类型、名称、金额检查重复；不会覆盖旧账或设置。旧账本默认仅选中“已确认”记录，可逐笔核对。</p>
+      <div id="importPreview" role="status"></div>
+      <button type="button" class="secondary" id="merge" hidden>确认合并选中账单</button>
       <label for="import">恢复备份（替换当前账本）</label>
       <input type="file" id="import" accept=".json,application/json">
       <p class="note">数据只存于当前浏览器的本地存储，不会自动同步。请定期导出备份。部分文件预览环境不支持保存。</p>
@@ -144,6 +149,7 @@ body{background:#f4f4ee}main{padding:12px 16px 24px;max-width:480px}section{marg
 </details>
 </div><div id="monthly" hidden><button type="button" class="back" id="back">‹ 首页</button><section><h2 class="detailTitle" id="detailTitle">本月支出</h2><div class="monthTotal" id="detailTotal"></div><div class="row monthNav"><button type="button" id="prevMonth" aria-label="上个月">‹</button><b id="monthLabel"></b><button type="button" id="nextMonth" aria-label="下个月">›</button></div><div class="calendar" id="calendar"></div><p class="note">每日金额 · 人民币元</p></section><section><div class="row dailyHead"><h2 id="detailListTitle">本月明细</h2><small id="detailCount"></small></div><div id="detailList"></div></section></div></main>
 
+<script src="xlsx.full.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const key = 'little-treasury-v2';
@@ -154,9 +160,9 @@ const today = () => {
 };
 
 let state = {
-  budget: 3000,
+  budget: null,
   initial: null,
-  goal: 47515.55,
+  goal: null,
   currentType: '支出',
   entries: []
 };
@@ -170,9 +176,9 @@ try {
     if (legacy) {
       const oldState = JSON.parse(legacy);
       state = {
-        budget: Number.isFinite(oldState.budget) ? oldState.budget : 3000,
+        budget: Number.isFinite(oldState.budget) ? oldState.budget : null,
         initial: oldState.initial === null || Number.isFinite(oldState.initial) ? oldState.initial : null,
-        goal: Number.isFinite(oldState.goal) ? oldState.goal : 47515.55,
+        goal: Number.isFinite(oldState.goal) ? oldState.goal : null,
         currentType: '支出',
         entries: Array.isArray(oldState.entries) ? oldState.entries.map(x => ({
           id: typeof x.id === 'string' ? x.id : String(Date.now()) + Math.random().toString(36).slice(2),
@@ -230,15 +236,15 @@ function render(){
   $('todaySpent').textContent = money(todaySpent);
   $('monthSpent').textContent = money(sum(allEntries.filter(x=>x.type==='支出' && x.date.startsWith(selectedDate.slice(0,7)))));
   $('monthIncome').textContent = money(sum(allEntries.filter(x=>x.type==='收入' && x.date.startsWith(selectedDate.slice(0,7)))));
-  $('left').textContent = money(state.budget - monthSpent);
+  $('left').textContent = state.budget === null ? '未设置' : money(state.budget - monthSpent);
   $('assets').textContent = assets === null ? '待设置' : money(assets);
   $('usage').value = state.budget ? Math.min(100, monthSpent / state.budget * 100) : 0;
-  $('budgetText').textContent = `月预算 ${money(state.budget)} · 已使用 ${state.budget ? (monthSpent / state.budget * 100).toFixed(1) : '0.0'}%`;
+  $('budgetText').textContent = state.budget === null ? '月预算未设置' : `月预算 ${money(state.budget)} · 已使用 ${state.budget ? (monthSpent / state.budget * 100).toFixed(1) : '0.0'}%`;
   $('budgetHint').textContent = `本月预算 ${money(state.budget)}`;
 
   const pct = assets !== null && state.goal > 0 ? assets / state.goal * 100 : 0;
-  $('goalText').textContent = assets === null ? '设置期初资产后查看' : `${money(assets)} / ${money(state.goal)}`;
-  $('goalPct').textContent = assets === null ? '' : `${pct.toFixed(1)}%`;
+  $('goalText').textContent = state.goal === null ? '存钱目标未设置' : assets === null ? '设置期初资产后查看' : `${money(assets)} / ${money(state.goal)}`;
+  $('goalPct').textContent = state.goal === null || assets === null ? '' : `${pct.toFixed(1)}%`;
   $('goalBar').value = Math.max(0, Math.min(100, pct));
 
   const breakdown = $('breakdown');
@@ -345,10 +351,10 @@ $('entry').onsubmit = e => {
 };
 
 $('settings').onclick = () => {
-  const b = Number($('budget').value);
-  const g = Number($('goal').value);
+  const b = $('budget').value === '' ? null : Number($('budget').value);
+  const g = $('goal').value === '' ? null : Number($('goal').value);
   const i = $('initial').value === '' ? null : Number($('initial').value);
-  if (!Number.isFinite(b) || b < 0 || !Number.isFinite(g) || g < 0 || (i !== null && !Number.isFinite(i))) {
+  if ((b !== null && (!Number.isFinite(b) || b < 0)) || (g !== null && (!Number.isFinite(g) || g < 0)) || (i !== null && !Number.isFinite(i))) {
     return alert('请输入有效金额');
   }
   Object.assign(state, {budget: b, goal: g, initial: i});
@@ -376,7 +382,7 @@ $('import').onchange = async e => {
   try {
     const file = e.target.files[0];
     const x = JSON.parse(await file.text());
-    const valid = x && Number.isFinite(x.budget) && x.budget >= 0 && Number.isFinite(x.goal) && x.goal >= 0 && (x.initial === null || Number.isFinite(x.initial)) && Array.isArray(x.entries) && x.entries.every(y => y && typeof y.id === 'string' && Number.isFinite(y.amount) && y.amount > 0 && ['收入','支出'].includes(y.type) && typeof y.name === 'string' && typeof y.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(y.date));
+    const valid = x && (x.budget === null || Number.isFinite(x.budget) && x.budget >= 0) && (x.goal === null || Number.isFinite(x.goal) && x.goal >= 0) && (x.initial === null || Number.isFinite(x.initial)) && Array.isArray(x.entries) && x.entries.every(y => y && typeof y.id === 'string' && Number.isFinite(y.amount) && y.amount > 0 && ['收入','支出'].includes(y.type) && typeof y.name === 'string' && typeof y.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(y.date));
     if (!valid) throw Error();
     if (confirm('用备份替换当前账本？')) {
       state = { ...x, currentType: x.currentType === '收入' ? '收入' : '支出' };
@@ -405,6 +411,61 @@ function openMonthly(type){monthlyType=type;detailMonth=today().slice(0,7);$('ho
 $('openOut').onclick=()=>openMonthly('支出');$('openIn').onclick=()=>openMonthly('收入');$('back').onclick=()=>{monthlyType=null;$('monthly').hidden=true;$('home').hidden=false;render();window.scrollTo(0,0);};
 function moveMonth(step){const [y,m]=detailMonth.split('-').map(Number),d=new Date(y,m-1+step,1);detailMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderMonthly();}
 $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);
+// Local-only merge import. No ledger contents leave this browser.
+let pendingImport = [], importSnapshot = null;
+const fingerprint = x => JSON.stringify([x.date,x.type,x.name.trim().normalize('NFC'),Math.round(x.amount*100)]);
+function importDate(value, date1904=false){
+ if(typeof value === 'number'){
+  const d=XLSX.SSF.parse_date_code(value,{date1904});
+  if(!d) return '';
+  value=`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
+ }
+ const match=String(value??'').trim().match(/^(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})(?:日)?(?:\s.*)?$/);
+ if(!match)return '';
+ const [,y,m,d]=match;const out=`${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+ const parsed=new Date(out+'T12:00:00Z'); return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===out?out:'';
+}
+function parseImportRows(rows,date1904=false){
+ const h=rows.findIndex(r=>r.some(v=>['日期','交易日期'].includes(String(v).trim()))&&r.some(v=>['金额','金额（元）','金额(元)'].includes(String(v).trim())));
+ if(h<0) return null;
+ const headers=rows[h].map(v=>String(v).trim());
+ const col=(names)=>headers.findIndex(v=>names.includes(v));
+ const di=col(['日期','交易日期']),ti=col(['类型','收支类型','收支']),ni=col(['名称','项目','商品名称','备注']),ai=col(['金额','金额（元）','金额(元)']),si=col(['状态']);
+ if(ti<0||ni<0)throw Error('需要日期、类型（收入/支出）、名称/项目、金额列');
+ return rows.slice(h+1).filter(r=>r.some(v=>v!==''&&v!=null)).map((r,i)=>{
+  const date=importDate(r[di],date1904),type=String(r[ti]??'').trim(),name=String(r[ni]??'').trim(),amount=Number(String(r[ai]??'').replace(/[,，¥￥]/g,''));
+  const valid=!!date&&['收入','支出'].includes(type)&&!!name&&Number.isFinite(amount)&&amount>0&&Math.round(amount*100)>0;
+  return {date,type,name,amount:Math.round(amount*100)/100,valid,row:h+i+2,status:si<0?'':String(r[si]??'')};
+ });
+}
+$('excel').onchange=async e=>{
+ pendingImport=[];importSnapshot=localStorage.getItem(key);$('merge').hidden=true;const box=$('importPreview');box.replaceChildren();
+ try{
+  const file=e.target.files[0];if(!file)return;if(file.size>20*1024*1024)throw Error('文件超过20MB，请拆分');
+  const wb=/\.csv$/i.test(file.name) ? XLSX.read(await file.text(),{type:'string',raw:true}) : XLSX.read(await file.arrayBuffer(),{type:'array'});
+  const names=wb.SheetNames.includes('逐笔流水')?['逐笔流水']:wb.SheetNames;
+  for(const n of names){const rows=parseImportRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}),!!wb.Workbook?.WBProps?.date1904);if(rows)pendingImport.push(...rows);}
+  if(!pendingImport.length)throw Error('未找到明细表；需要日期、类型、名称、金额表头');
+  const seen=new Set(state.entries.map(fingerprint));let dup=0,bad=0;
+  for(const r of pendingImport){r.duplicate=r.valid&&seen.has(fingerprint(r));if(r.valid)seen.add(fingerprint(r));if(r.duplicate)dup++;if(!r.valid)bad++;}
+  box.append(el('p',`共 ${pendingImport.length} 行 · 重复 ${dup} 行 · 无效 ${bad} 行（无效或重复行不可导入）`,'note'));
+  const list=el('div');list.style.maxHeight='300px';list.style.overflow='auto';
+  for(const r of pendingImport){const label=el('label');const c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.disabled=!r.valid||r.duplicate;c.checked=!c.disabled&&(!r.status||r.status==='已确认');r.checkbox=c;label.append(c,document.createTextNode(` ${r.date||'日期无效'} ${r.type} ${r.name} ${money(r.amount)} ${r.duplicate?'（重复）':!r.valid?'（无效）':r.status}`));list.append(label);}
+  box.append(list);$('merge').hidden=false;
+ }catch(err){box.textContent='无法导入：'+err.message;}finally{e.target.value='';}
+};
+$('merge').onclick=()=>{
+ const current=localStorage.getItem(key);
+ if(current!==importSnapshot){alert('账本在其他页面有变动，请刷新后重新预览');return;}
+ const seen=new Set(state.entries.map(fingerprint)),add=[];
+ for(const r of pendingImport){if(!r.valid||!r.checkbox.checked||seen.has(fingerprint(r)))continue;seen.add(fingerprint(r));add.push({id:crypto.randomUUID(),date:r.date,type:r.type,name:r.name,amount:r.amount});}
+ if(!add.length){alert('没有可合并的新账单');return;}
+ if(!confirm(`合并 ${add.length} 笔？保留全部旧账和设置。`))return;
+ const next={...state,entries:[...state.entries,...add]};
+ try{if(current)localStorage.setItem(key+'-before-merge',current);localStorage.setItem(key,JSON.stringify(next));}catch(err){alert('保存失败，未合并，请导出备份后检查存储空间');return;}
+ state=next;pendingImport=[];$('importPreview').textContent=`已合并 ${add.length} 笔；导入前备份保存在本机。`;$('merge').hidden=true;render();
+};
+
 </script>
 </body>
 </html>

@@ -52,7 +52,7 @@ summary{cursor:pointer;font-weight:600}
 body{background:#f4f4ee}main{padding:12px 16px 24px;max-width:480px}section{margin:0 0 12px;padding:16px;border-radius:20px;box-shadow:0 3px 16px #263b3009}.hero{padding:22px 15px}.heroGrid{margin:0;gap:8px}.hero .stat{min-width:0}.hero .stat+ .stat{border-left:1px solid #ffffff25;padding-left:10px}.hero .stat b,.hero .stat:nth-child(2) b,.hero .stat:nth-child(3) b{font-size:clamp(15px,5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.hero .stat small{font-size:12px}label{margin:10px 0 5px}input,button{padding:11px 13px}.segment{gap:8px}.segment button{border-radius:11px}.primary{margin-top:12px}.dailyHead h2{font-size:16px;margin:0}.dailyHead small{color:#849087;font-size:12px}.dailyRow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0eb;font-size:15px}.dailyRow:last-child{border:0}.dailyRow span{overflow-wrap:anywhere;min-width:0}.dailyRow b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}.income{color:#438168}.expense{color:#293c34}.empty{color:#9aa49c;font-size:13px;text-align:center;padding:25px 0}.daily{min-height:130px}.more{margin-top:14px;color:#758278;font-size:12px}.more>summary{text-align:center;padding:10px}.more section{margin-top:12px}.more>input{margin-top:10px}#status:empty{display:none}#status{min-height:0;margin-top:6px;font-size:12px}
 
 :root{--ink:#344c49;--sky:#a7c8ca;--paper:#faf8f1;--leaf:#527d70;--clay:#a4513d}body{background:#eaece3;color:var(--ink)}section{background:var(--paper);box-shadow:0 3px 15px #53685b0c;border:1px solid #dce2d7;border-radius:18px}.hero{background:linear-gradient(115deg,#a6c7c9,#bfd3ca 65%,#d8d9bd);color:#294b48;border:1px solid #abc5be;padding:22px 13px}.hero .stat small{color:#385c59}.hero .stat+.stat{border-left:1px solid #527d7040}.hero .stat b{color:#294b48}.hero button.stat{background:transparent;border:0;border-radius:0;padding:0 0 0 10px;text-align:left;margin:0;cursor:pointer}.hero button.stat small:after{content:' ›';font-size:14px}.segment button{background:#e7ece3;color:#527367;border-color:#d4ded2}.segment button.active,.primary{background:#527d70;color:#fff;border-color:#527d70}.segment #expenseBtn.active{background:#668e85}.segment #incomeBtn.active{background:#527d70}input{background:#fffdf8;border-color:#d6ded4}.expense{color:#a4513d}.income{color:#397761}.dailyRow{border-color:#e5e5dc}.daily{min-height:170px}.more{color:#64786d}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.weekday{text-align:center;font-size:11px;color:#62766d;padding:8px 0}.cell{min-height:62px;background:#f0f1e8;border-radius:8px;padding:6px 3px;text-align:center;min-width:0}.cell b{display:block;font-size:clamp(9px,2.6vw,12px);overflow-wrap:anywhere;margin-top:8px;font-variant-numeric:tabular-nums}.cell span{font-size:12px}.cell.has{background:#dce8df}.cell.has.out{background:#f0e2d6}.cell.now{outline:1.5px solid #527d70;outline-offset:-1px}.monthNav button,.back{width:auto;background:#dce7dd;color:#34594f;padding:9px 14px}.monthNav{margin:12px 0}.monthTotal{font-size:30px;font-weight:650;margin:7px 0 14px}.dateGroup{font-size:12px;color:#687e72;margin-top:16px;padding-bottom:5px;border-bottom:1px solid #dce2d7}.back{margin:0 0 12px}.detailTitle{font-size:19px;margin:0} [hidden]{display:none!important}
-</style>
+.cell{border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 3px}.cell.selected{outline:2px solid #527d70;outline-offset:-2px;background:#dce8df}.cell.selected.out{background:#ead8c8}.cell.now:not(.selected){outline:1px dashed #8a9d90}.cell b{font-size:11px;overflow-wrap:normal;letter-spacing:-.25px}.cell span{font-size:12px}</style>
 </head>
 <body>
 <main><div id="home">
@@ -79,7 +79,10 @@ body{background:#f4f4ee}main{padding:12px 16px 24px;max-width:480px}section{marg
       <label for="name">名称</label>
       <input id="name" placeholder="例如：咖啡、早餐、实习工资" required>
 
-      <input id="date" type="date" hidden>
+      <label for="date">日期</label>
+      <input id="date" type="date" required>
+      <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="secondary" id="dateYesterday">昨天</button><button type="button" class="secondary" id="dateToday">今天</button></div>
+      <p class="note">补记时选择实际发生日期；保存后日期恢复为今天。</p>
 
 
       <button class="primary">保存这一笔</button>
@@ -150,7 +153,7 @@ body{background:#f4f4ee}main{padding:12px 16px 24px;max-width:480px}section{marg
     </details>
   </section>
 </details>
-</div><div id="monthly" hidden><button type="button" class="back" id="back">‹ 首页</button><section><h2 class="detailTitle" id="detailTitle">本月支出</h2><div class="monthTotal" id="detailTotal"></div><div class="row monthNav"><button type="button" id="prevMonth" aria-label="上个月">‹</button><b id="monthLabel"></b><button type="button" id="nextMonth" aria-label="下个月">›</button></div><div class="calendar" id="calendar"></div><p class="note">每日金额 · 人民币元</p></section><section><div class="row dailyHead"><h2 id="detailListTitle">本月明细</h2><small id="detailCount"></small></div><div id="detailList"></div></section></div></main>
+</div><div id="monthly" hidden><button type="button" class="back" id="back">‹ 首页</button><section><h2 class="detailTitle" id="detailTitle">本月支出</h2><div class="monthTotal" id="detailTotal"></div><div class="row monthNav"><button type="button" id="prevMonth" aria-label="上个月">‹</button><b id="monthLabel"></b><button type="button" id="nextMonth" aria-label="下个月">›</button></div><div class="calendar" id="calendar"></div><p class="note">每日金额 · 人民币元</p></section><section id="selectedDayCard"><div class="row dailyHead"><h2 id="selectedDayTitle"></h2><small id="selectedDayCount"></small></div><div class="monthTotal" id="selectedDayTotal" style="font-size:24px;margin-top:14px"></div><div id="selectedDayList"></div></section><section><div class="row dailyHead"><h2 id="detailListTitle">本月明细</h2><small id="detailCount"></small></div><div id="detailList"></div></section></div></main>
 
 <script src="xlsx.full.min.js"></script>
 <script>
@@ -318,6 +321,7 @@ function loadSettings(){
   $('goal').value = state.goal;
 }
 
+let selectedDay = null;
 let monthlyType = null, detailMonth = today().slice(0,7);
 $('date').value = today();
 $('month').value = today().slice(0,7);
@@ -327,14 +331,23 @@ render();
 $('expenseBtn').onclick = () => { state.currentType = '支出'; updateTypeButtons(); };
 $('incomeBtn').onclick = () => { state.currentType = '收入'; updateTypeButtons(); };
 $('month').onchange = render;
-window.addEventListener('focus',render); document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+let autoEntryDate = true;
+$('date').onchange = () => { autoEntryDate = false; };
+$('dateToday').onclick = () => { $('date').value = today(); autoEntryDate = true; };
+$('dateYesterday').onclick = () => {
+  const d = new Date(); d.setDate(d.getDate()-1);
+  $('date').value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  autoEntryDate = false;
+};
+function refreshPage(){ if(autoEntryDate) $('date').value = today(); render(); }
+window.addEventListener('focus',refreshPage); document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPage()});
 
 $('entry').onsubmit = e => {
   e.preventDefault();
   const amount = Number($('amount').value);
   const name = $('name').value.trim();
-  const autoDate = today();
-  $('date').value = autoDate;
+  const autoDate = $('date').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(autoDate) || importDate(autoDate) !== autoDate) return msg('请选择有效日期');
   if (!Number.isFinite(amount) || amount <= 0) return;
   if (!name) return;
 
@@ -350,6 +363,7 @@ $('entry').onsubmit = e => {
   msg(save() ? `已记下 ✓ ${autoDate}` : '本次已录入，但无法持久保存，请导出备份');
   $('amount').value = '';
   $('name').value = '';
+  $('date').value = today(); autoEntryDate = true;
   render();
 };
 
@@ -401,16 +415,24 @@ $('import').onchange = async e => {
 };
 
 function renderMonthly(){
+ if(!selectedDay||!selectedDay.startsWith(detailMonth+'-'))selectedDay=detailMonth===today().slice(0,7)?today():detailMonth+'-01';
  const [year,month]=detailMonth.split('-').map(Number), rows=state.entries.filter(x=>x.type===monthlyType&&x.date.startsWith(detailMonth+'-'));
  $('detailTitle').textContent='本月'+monthlyType; $('detailTotal').textContent=money(sum(rows)); $('monthLabel').textContent=year+'年'+month+'月'; $('detailListTitle').textContent=month+'月'+monthlyType+'明细'; $('detailCount').textContent=rows.length+'笔';
  const cal=$('calendar');cal.replaceChildren(); ['一','二','三','四','五','六','日'].forEach(x=>cal.append(el('div',x,'weekday')));
  const offset=(new Date(year,month-1,1).getDay()+6)%7, days=new Date(year,month,0).getDate();
  for(let i=0;i<offset;i++)cal.append(el('div',''));
- for(let d=1;d<=days;d++){const date=detailMonth+'-'+String(d).padStart(2,'0'), r=rows.filter(x=>x.date===date), cell=el('div','','cell'+(r.length?' has'+(monthlyType==='支出'?' out':''):'')+(date===today()?' now':''));cell.append(el('span',String(d)),el('b',r.length?sum(r).toLocaleString('zh-CN',{maximumFractionDigits:2}):'—',monthlyType==='支出'?'expense':'income'));cal.append(cell);}
+ for(let d=1;d<=days;d++){const date=detailMonth+'-'+String(d).padStart(2,'0'), r=rows.filter(x=>x.date===date), cell=el('button','','cell'+(r.length?' has'+(monthlyType==='支出'?' out':''):'')+(date===today()?' now':''));cell.append(el('span',String(d)),el('b',r.length?sum(r).toLocaleString('zh-CN',{maximumFractionDigits:2}):'—',monthlyType==='支出'?'expense':'income'));cell.type='button';cell.setAttribute('aria-label',date+' '+monthlyType);cell.setAttribute('aria-pressed',String(date===selectedDay));if(date===selectedDay)cell.classList.add('selected');cell.onclick=()=>{selectedDay=date;renderMonthly();};cal.append(cell);}
+ if(!selectedDay||!selectedDay.startsWith(detailMonth+'-'))selectedDay=detailMonth===today().slice(0,7)?today():detailMonth+'-01';
+ const dayRows=rows.filter(x=>x.date===selectedDay);
+ $('selectedDayTitle').textContent=Number(selectedDay.slice(5,7))+'月'+Number(selectedDay.slice(8))+'日 · '+monthlyType+'明细';
+ $('selectedDayCount').textContent=dayRows.length+'笔';$('selectedDayTotal').textContent=money(sum(dayRows));
+ const dl=$('selectedDayList');dl.replaceChildren();dayRows.forEach(x=>{const r=el('div','','dailyRow');r.append(el('span',x.name),el('b',(monthlyType==='支出'?'−':'+')+money(x.amount),monthlyType==='支出'?'expense':'income'));dl.append(r);});
+ if(!dayRows.length)dl.append(el('div','这一天没有'+monthlyType+'记录','empty'));
+ $('detailListTitle').textContent=month+'月全部'+monthlyType;
  const list=$('detailList');list.replaceChildren();let last='';
  [...rows].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).forEach(x=>{if(x.date!==last){last=x.date;list.append(el('div',last.slice(5).replace('-','月')+'日','dateGroup'));}const row=el('div','','dailyRow');row.append(el('span',x.name),el('b',(monthlyType==='支出'?'−':'+')+money(x.amount),monthlyType==='支出'?'expense':'income'));list.append(row);});if(!rows.length)list.append(el('div','这个月还没有'+monthlyType+'记录','empty'));
 }
-function openMonthly(type){monthlyType=type;detailMonth=today().slice(0,7);$('home').hidden=true;$('monthly').hidden=false;renderMonthly();window.scrollTo(0,0);}
+function openMonthly(type){selectedDay=null;monthlyType=type;detailMonth=today().slice(0,7);$('home').hidden=true;$('monthly').hidden=false;renderMonthly();window.scrollTo(0,0);}
 $('openOut').onclick=()=>openMonthly('支出');$('openIn').onclick=()=>openMonthly('收入');$('back').onclick=()=>{monthlyType=null;$('monthly').hidden=true;$('home').hidden=false;render();window.scrollTo(0,0);};
 function moveMonth(step){const [y,m]=detailMonth.split('-').map(Number),d=new Date(y,m-1+step,1);detailMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderMonthly();}
 $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);
@@ -472,3 +494,4 @@ $('merge').onclick=()=>{
 </script>
 </body>
 </html>
+
